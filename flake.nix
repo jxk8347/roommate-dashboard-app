@@ -18,6 +18,8 @@
             pkgs.go
             pkgs.nodejs 
             pkgs.gnumake
+            pkgs.sqlite
+            pkgs.git
           ];
         };
       };
