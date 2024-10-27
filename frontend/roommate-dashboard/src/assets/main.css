@@ -1,35 +1,23 @@
-@import './base.css';
-
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
+body {
+  background-color: #121212; /* Dark background */
+  color: #ffffff; /* White text */
+  font-family: 'Roboto', sans-serif; /* Nice modern font */
+  font-size: 16px; /* Adjust font size as needed */
+  line-height: 1.6; /* Improves text readability */
+  margin: 0;
+  padding: 0;
 }
 
-a,
-.green {
+h1, h2, h3, h4, h5, h6 {
+  color: #e0e0e0; /* Slightly lighter headings */
+}
+
+a {
+  color: #1e90ff; /* Blue color for links */
   text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
-}
-
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
-
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+a:hover {
+  color: #87cefa; /* Lighter blue on hover */
+  text-decoration: underline;
 }
