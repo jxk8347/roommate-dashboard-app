@@ -11,7 +11,7 @@
 
   console.log(response[0])
 
-  username = response[0].name;
+  username = response[0].name; // TODO: Make this not just the first user in the database (AUTH)
 
 </script>
 
@@ -19,7 +19,7 @@
   <h1>Roommate Dashboard</h1>
   <p>Welcome, {{ username }}</p>
 
-  <Tasks />
+  <Tasks :users="response" />
 
 
 </template>
