@@ -2,7 +2,16 @@
   import Tasks from '@/components/Tasks.vue';
 
 
-  let username = "John"; // Temporarily hardcoded
+  let username = "API error"; // Default value
+
+  var xmlHTTP = new XMLHttpRequest();
+  xmlHTTP.open('GET', 'http://localhost:8080/api/users', false);
+  xmlHTTP.send(null);
+  var response = JSON.parse(xmlHTTP.responseText);
+
+  console.log(response[0])
+
+  username = response[0].name;
 
 </script>
 

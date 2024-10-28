@@ -11,3 +11,5 @@ VALUES
     ('Task 3', 'Low', 3, '2024-10-27', 'No');
 
 INSERT INTO groups (group_name) VALUES ('Group 1'), ('Group 2');
+
+INSERT INTO group_members (group_id, user_id) VALUES (1, 1), (1, 2), (2, 2), (2, 3);
