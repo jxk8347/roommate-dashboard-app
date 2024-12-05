@@ -26,13 +26,15 @@ func main() {
 
 	http.Handle("/", fs)
 
-	http.HandleFunc("/api/users", getUsers)
-	http.HandleFunc("/api/tasks", getTasks)
+	http.HandleFunc("GET /api/users", getUsers)
+	http.HandleFunc("GET /api/tasks", getTasks)
 	http.HandleFunc("POST /api/task", postTask)
+	http.HandleFunc("PUT /api/task", putTask)
 	http.HandleFunc("DELETE /api/task", deleteTask)
 
-	http.HandleFunc("/api/messages", getMessages)
+	http.HandleFunc("GET /api/messages", getMessages)
 	http.HandleFunc("POST /api/message", postMessage)
+	http.HandleFunc("DELETE /api/message", deleteMessage)
 
 	fmt.Println("Server is running on port 8080")
 	http.ListenAndServe(":8080", nil)
@@ -150,6 +152,29 @@ func postTask(w http.ResponseWriter, r *http.Request) {
 	_, err = db.Exec("INSERT INTO tasks (task_name, urgency, assigned_to, deadline) VALUES (?, ?, ?, ?)", task.Name, task.Urgency, task.AssignedTo, task.Deadline)
 }
 
+func putTask(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("PUT /api/task", r.Body)
+
+	body, err := io.ReadAll(r.Body)
+	fmt.Println(string(body))
+
+	// Decode the JSON request
+	var task Task
+	err = json.Unmarshal(body, &task)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	fmt.Println(task)
+
+	// Update the task in the database
+
+	_, err = db.Exec("UPDATE tasks SET task_name = ?, urgency = ?, assigned_to = ?, deadline = ? WHERE id = ?", task.Name, task.Urgency, task.AssignedTo, task.Deadline, task.ID)
+	if err != nil {
+		fmt.Println(err)
+	}
+}
+
 func deleteTask(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("DELETE /api/task", r.Body)
 
@@ -232,6 +257,29 @@ func postMessage(w http.ResponseWriter, r *http.Request) {
 	// Insert the message into the database
 
 	_, err = db.Exec("INSERT INTO messages (sender_id, message, timestamp) VALUES (?, ?, ?)", message.Sender, message.Message, message.Timestamp)
+	if err != nil {
+		fmt.Println(err)
+	}
+}
+
+func deleteMessage(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("DELETE /api/message", r.Body)
+
+	body, err := io.ReadAll(r.Body)
+	fmt.Println(string(body))
+
+	// Decode the JSON request
+	var message Message
+	err = json.Unmarshal(body, &message)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	fmt.Println(message)
+
+	// Delete the message from the database
+
+	_, err = db.Exec("DELETE FROM messages WHERE id = ?", message.ID)
 	if err != nil {
 		fmt.Println(err)
 	}
