@@ -23,10 +23,10 @@ func main() {
 
 	fs := http.FileServer(http.Dir("build/dist"))
 
-	http.Handle("GET /", fs)
+	http.Handle("/", fs)
 
-	http.HandleFunc("GET /api/users", getUsers)
-	http.HandleFunc("GET /api/tasks", getTasks)
+	http.HandleFunc("/api/users", getUsers)
+	http.HandleFunc("/api/tasks", getTasks)
 	http.HandleFunc("POST /api/task", postTask)
 
 	fmt.Println("Server is running on port 8080")

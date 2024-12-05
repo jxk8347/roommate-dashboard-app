@@ -1,6 +1,22 @@
 <script setup lang="ts">
     import { ref, defineProps } from 'vue';
 
+    class Task {
+        id: number;
+        task_name: string;
+        urgency: string;
+        due_date: string;
+        completed: boolean;
+
+        constructor(id: number, task_name: string, urgency: string, due_date: string, completed: boolean) {
+            this.id = id;
+            this.task_name = task_name;
+            this.urgency = urgency;
+            this.due_date = due_date;
+            this.completed = completed;
+        }
+    }
+
     // Make users a prop
     const props = defineProps({
         users: Array,
@@ -14,9 +30,11 @@
     xhr.send(null);
     let response = JSON.parse(xhr.responseText);
 
-    // TODO: Replace this with the actual tasks from the database from the response above
+    console.log("response",response);
 
-    
+    // TODO: Replace this with the actual tasks from the database from the response above000000000000000000000000000000000000000000000----
+
+    /*
     let tasks = ref([
     {
         id: 0,
@@ -39,7 +57,16 @@
         due_date: "2024-11-03",
         completed: false,
     },
-    ])
+    ])*/
+
+    let resp: Task[] = [];
+
+    for (let i = 0; i < response.length; i++) {
+        let task = new Task(response[i].id, response[i].task_name, response[i].urgency, response[i].due_date, response[i].completed);
+        resp.push(task);
+    }
+
+    let tasks = ref(resp);
 
     const completeTask = (index: number) => {
     // Find the task with the given index
@@ -78,7 +105,7 @@
   </select>
   <input type="datetime-local" v-model="newTaskDate" />
   <button @click="tasks.push({ id: tasks.length, task_name: newTaskName, urgency: newTaskPriority, due_date: newTaskDate, completed: false })">Add task</button>
-   {{ newTaskName }} {{ newTaskPriority }} {{ newTaskDate }}
+   <!-- {{ newTaskName }} {{ newTaskPriority }} {{ newTaskDate }} -->
   <h3>My tasks</h3>
   <ul>
     <li v-for="task in tasks.filter(task => !task.completed)" :key="task.id">
