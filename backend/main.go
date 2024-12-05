@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 
 	_ "github.com/mattn/go-sqlite3"
@@ -28,6 +29,10 @@ func main() {
 	http.HandleFunc("/api/users", getUsers)
 	http.HandleFunc("/api/tasks", getTasks)
 	http.HandleFunc("POST /api/task", postTask)
+	http.HandleFunc("DELETE /api/task", deleteTask)
+
+	http.HandleFunc("/api/messages", getMessages)
+	http.HandleFunc("POST /api/message", postMessage)
 
 	fmt.Println("Server is running on port 8080")
 	http.ListenAndServe(":8080", nil)
@@ -83,7 +88,7 @@ type Task struct {
 	ID         int    `json:"id"`
 	Name       string `json:"task_name"`
 	Urgency    string `json:"urgency"`
-	AssignedTo string `json:"assignedTo"`
+	AssignedTo int    `json:"assignedTo"`
 	Deadline   string `json:"due_date"`
 }
 
@@ -100,7 +105,7 @@ func getTasks(w http.ResponseWriter, r *http.Request) {
 		var id int
 		var name string
 		var urgency string
-		var assignedTo string
+		var assignedTo int
 		var deadline string
 
 		err = rows.Scan(&id, &name, &urgency, &assignedTo, &deadline)
@@ -127,4 +132,107 @@ func getTasks(w http.ResponseWriter, r *http.Request) {
 
 func postTask(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("POST /api/task", r.Body)
+
+	body, err := io.ReadAll(r.Body)
+	fmt.Println(string(body))
+
+	// Decode the JSON request
+	var task Task
+	err = json.Unmarshal(body, &task)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	fmt.Println(task)
+
+	// Insert the task into the database
+
+	_, err = db.Exec("INSERT INTO tasks (task_name, urgency, assigned_to, deadline) VALUES (?, ?, ?, ?)", task.Name, task.Urgency, task.AssignedTo, task.Deadline)
+}
+
+func deleteTask(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("DELETE /api/task", r.Body)
+
+	body, err := io.ReadAll(r.Body)
+	fmt.Println(string(body))
+
+	// Decode the JSON request
+	var task Task
+	err = json.Unmarshal(body, &task)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	fmt.Println(task)
+
+	// Delete the task from the database
+
+	_, err = db.Exec("DELETE FROM tasks WHERE id = ?", task.ID)
+}
+
+type Message struct {
+	ID        int    `json:"id"`
+	Sender    int    `json:"sender"`
+	Message   string `json:"message"`
+	Timestamp string `json:"timestamp"`
+}
+
+func getMessages(w http.ResponseWriter, r *http.Request) {
+	rows, err := db.Query("SELECT id, sender_id, message, timestamp FROM messages")
+	if err != nil {
+		fmt.Println(err)
+	}
+	defer rows.Close()
+
+	var messages []Message
+
+	for rows.Next() {
+		var id int
+		var sender int
+		var message string
+		var timestamp string
+
+		err = rows.Scan(&id, &sender, &message, &timestamp)
+		if err != nil {
+			fmt.Println(err)
+		}
+		fmt.Println(id, message)
+		messages = append(messages, Message{id, sender, message, timestamp})
+	}
+
+	if err = rows.Err(); err != nil {
+		fmt.Println(err)
+	}
+
+	data, err := json.Marshal(messages)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(data))
+}
+
+func postMessage(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("POST /api/message", r.Body)
+
+	body, err := io.ReadAll(r.Body)
+	fmt.Println(string(body))
+
+	// Decode the JSON request
+	var message Message
+	err = json.Unmarshal(body, &message)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	fmt.Println(message)
+
+	// Insert the message into the database
+
+	_, err = db.Exec("INSERT INTO messages (sender_id, message, timestamp) VALUES (?, ?, ?)", message.Sender, message.Message, message.Timestamp)
+	if err != nil {
+		fmt.Println(err)
+	}
 }

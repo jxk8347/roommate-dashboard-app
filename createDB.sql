@@ -37,3 +37,11 @@ CREATE TABLE group_tasks (
     FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
     FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
 );
+
+CREATE TABLE messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sender_id INTEGER,  -- FK to users
+    message TEXT,
+    timestamp DATETIME,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
+)

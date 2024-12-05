@@ -17,6 +17,8 @@
         }
     }
 
+    //fetch("http://localhost:8080/api/message", {method: 'POST', headers: {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"}, body: `{ "id": 7, "sender": 1, "message": "test!", "timestamp": "2024/12/02" }`})
+
     // Make users a prop
     const props = defineProps({
         users: Array,
@@ -32,33 +34,6 @@
 
     console.log("response",response);
 
-    // TODO: Replace this with the actual tasks from the database from the response above000000000000000000000000000000000000000000000----
-
-    /*
-    let tasks = ref([
-    {
-        id: 0,
-        task_name: "Clean the kitchen",
-        urgency: "High",
-        due_date: "2024-11-01",
-        completed: false,
-    },
-    {
-        id: 1,
-        task_name: "Take out the trash",
-        urgency: "Medium",
-        due_date: "2024-11-02",
-        completed: false,
-    },
-    {
-        id: 2,
-        task_name: "Vacuum the living room",
-        urgency: "Low",
-        due_date: "2024-11-03",
-        completed: false,
-    },
-    ])*/
-
     let resp: Task[] = [];
 
     for (let i = 0; i < response.length; i++) {
@@ -69,24 +44,42 @@
     let tasks = ref(resp);
 
     const completeTask = (index: number) => {
-    // Find the task with the given index
-    const task = tasks.value.find(task => task.id === index);
-        if (task) {
-            task.completed = true;
+      // Find the task with the given index
+      const task = tasks.value.find(task => task.id === index);
+      if (task) {
+        task.completed = true;
 
-            // Update the task in the database
-            // TODO: Fix this because I think CORS is blocking it
-            /*let xhr = new XMLHttpRequest();
-            xhr.open('POST', 'http://localhost:8080/api/tasks/' + index, false);
-            xhr.setRequestHeader('Content-Type', 'application/json');
-            xhr.send(JSON.stringify(task));*/
-        }
-    }
+        fetch('http://localhost:8080/api/task', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(task),
+        })
+      }
+    };
 
     let newTaskName = ref('');
     let newTaskPriority = ref('Low');
     let newTaskAssignee = ref('');
     let newTaskDate = ref(new Date().toISOString());
+
+    const addTask = () => {
+      tasks.value.push(new Task(tasks.value.length, newTaskName.value, newTaskPriority.value, newTaskDate.value, false));
+
+      fetch('http://localhost:8080/api/task', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          task_name: newTaskName.value,
+          urgency: newTaskPriority.value,
+          due_date: newTaskDate.value,
+          completed: false,
+        }),
+      });
+    };
 </script>
 
 <template>
@@ -104,7 +97,7 @@
     <option>Low</option>
   </select>
   <input type="datetime-local" v-model="newTaskDate" />
-  <button @click="tasks.push({ id: tasks.length, task_name: newTaskName, urgency: newTaskPriority, due_date: newTaskDate, completed: false })">Add task</button>
+  <button @click="addTask()">Add task</button>
    <!-- {{ newTaskName }} {{ newTaskPriority }} {{ newTaskDate }} -->
   <h3>My tasks</h3>
   <ul>

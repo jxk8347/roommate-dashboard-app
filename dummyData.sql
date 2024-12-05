@@ -13,3 +13,10 @@ VALUES
 INSERT INTO groups (group_name) VALUES ('Group 1'), ('Group 2');
 
 INSERT INTO group_members (group_id, user_id) VALUES (1, 1), (1, 2), (2, 2), (2, 3);
+
+INSERT INTO messages (sender_id, message, timestamp)
+VALUES 
+    (1, 'Hello, Jane!', '2024-10-25'),
+    (2, 'Hi, John!', '2024-10-26'),
+    (3, 'Hey, Alice!', '2024-10-27');
+    
